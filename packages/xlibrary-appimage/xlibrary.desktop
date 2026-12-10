@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=XLibrary
+Exec=/usr/bin/xlibrary %U
+Terminal=false
+Type=Application
+Icon=/usr/share/pixmaps/xlibrary.png
+StartupWMClass=XLibrary
+Comment=XLibrary - Application for managing your game library from f95zone.to
+MimeType=x-scheme-handler/xlibrary;
+Categories=Game;
