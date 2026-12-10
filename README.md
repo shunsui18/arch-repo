@@ -79,3 +79,14 @@ Future updates use `sudo pacman -Syu` or Topgrade. Existing user-level `.desktop
 ## Status
 
 Starter implementation; live upstream downloads, Arch package builds, runtime dependencies, signing, and GitHub Actions publishing require first-run verification. The Hayase package licence is marked custom pending review. The release workflow is intentionally opt-in for publishing.
+
+## Optional XLibrary package
+
+XLibrary is proprietary. The public repository does not enable XLibrary binary publication by default. Confirm permission to redistribute the application and its icon before adding its artwork or enabling publication.
+
+- Add the original new `xlibrary.png` (256 × 256 RGBA PNG extracted from the Windows portable executable) at `packages/xlibrary-appimage/xlibrary.png`.
+- Set the repository Actions variable `ENABLE_XLIBRARY_PUBLISH` to `true` only after permission is confirmed. Keep the existing `ENABLE_BINARY_PUBLISH` and signing configuration.
+- Run the workflow from the Actions tab. The builder reads `https://dl.xlibrary.app/latest-linux.yml`, validates the x86_64 AppImage URL and SHA-512, and packages the unchanged binary.
+- Once published, install using `sudo pacman -Syu xlibrary-appimage`. The launcher is `/usr/bin/xlibrary`; the desktop entry registers the `xlibrary://` scheme and uses `/usr/share/pixmaps/xlibrary.png`.
+
+The application's own updater is not patched or disabled; the root-owned AppImage is managed by pacman. Check the application's preferences for a supported way to disable its own application updates. Turning the opt-in variable off does not delete previously published release assets.
