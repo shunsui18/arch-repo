@@ -11,6 +11,24 @@ OUT = ROOT / 'dist'
 def fetch(url):
     return urlopen(Request(url, headers={'User-Agent':'personal-arch-repo'}), timeout=90)
 
+def xlibrary_metadata():
+    """Use the official stable Linux updater manifest, not website scraping."""
+    with fetch('https://dl.xlibrary.app/latest-linux.yml') as f:
+        data=yaml.safe_load(f)
+    version=str(data['version'])
+    if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)+',version):
+        raise RuntimeError('Unexpected XLibrary version')
+    filename=f'XLibrary-{version}-x86_64.AppImage'
+    url='https://dl.xlibrary.app/'+filename
+    entries=[i for i in data.get('files',[]) if i.get('url')==url]
+    if len(entries)!=1 or data.get('path')!=url:
+        raise RuntimeError('Missing or ambiguous XLibrary x86_64 AppImage')
+    entry=entries[0]
+    sha=base64.b64decode(entry['sha512'],validate=True)
+    if len(sha)!=64 or (data.get('sha512') and data['sha512']!=entry['sha512']):
+        raise RuntimeError('Invalid or inconsistent XLibrary SHA512')
+    return {'version':version,'name':filename,'url':url,'digest':'sha512:'+sha.hex()}
+
 def metadata():
     with fetch('https://api.github.com/repos/nessli420/aurora/releases/latest') as f: a=json.load(f)
     candidates=[x for x in a['assets'] if re.search(r'\.appimage(?:\.(?:zip|tar\.gz|tgz|tar\.xz|tar\.zst|tar\.bz2|tar|gz|xz|bz2|zst))?$', x['name'],re.I) or ('appimage' in x['name'].lower() and x['name'].lower().endswith('.zip'))]
@@ -23,7 +41,13 @@ def metadata():
     path=h['path']; assert re.fullmatch(r'[A-Za-z0-9._+ -]+\.AppImage',path,re.I), 'Unexpected Hayase path'
     sha=h.get('sha512') or next((i.get('sha512') for i in h.get('files',[]) if i.get('url')==path),None)
     if not sha: raise RuntimeError('Hayase manifest missing SHA512')
-    return {'aurora':{'version':a['tag_name'].lstrip('vV'),'name':x['name'],'url':x['browser_download_url'],'digest':x.get('digest') or ''},'hayase':{'version':str(h['version']),'name':path,'url':'https://api.hayase.watch/files/'+quote(path),'digest':'sha512:'+base64.b64decode(sha,validate=True).hex()}}
+    result={'aurora':{'version':a['tag_name'].lstrip('vV'),'name':x['name'],'url':x['browser_download_url'],'digest':x.get('digest') or ''},'hayase':{'version':str(h['version']),'name':path,'url':'https://api.hayase.watch/files/'+quote(path),'digest':'sha512:'+base64.b64decode(sha,validate=True).hex()}}
+    if os.environ.get('ENABLE_XLIBRARY_PUBLISH')=='true':
+        icon=ROOT/'packages'/'xlibrary-appimage'/'xlibrary.png'
+        if not icon.is_file():
+            raise RuntimeError('Upload the original XLibrary PNG icon before enabling the package')
+        result['xlibrary']=xlibrary_metadata()
+    return result
 
 def digest(path,algo='sha256'):
     with path.open('rb') as f: return hashlib.file_digest(f,algo).hexdigest()
@@ -57,7 +81,7 @@ def main():
         if prev and subprocess.check_output(['vercmp',info['version'],prev['version']],text=True).strip()=='-1': raise RuntimeError('Upstream version went backwards')
     if m==old:
         print('No updates'); return
-    # Rebuild both packages with unique version-release filenames.
+    # Rebuild all enabled packages with unique version-release filenames.
     for name,info in m.items():
         prev=old.get(name,{})
         if prev and info['version']==prev.get('version') and info['pkgrel']==prev.get('pkgrel'):
@@ -74,7 +98,7 @@ def main():
                 if digest(src,algo)!=expected.lower(): raise RuntimeError('Upstream checksum mismatch')
             else: raise RuntimeError('Upstream asset has no digest; refusing automatic publication')
             extract(src,dst)
-            icon='aurora.svg' if name=='aurora' else 'hayase.png'
+            icon='aurora.svg' if name=='aurora' else f'{name}.png'
             sums=' '.join("'"+digest(recipe/x)+"'" for x in [dst.name,f'{name}.desktop',icon])
             (recipe/'PKGBUILD').write_text((recipe/'PKGBUILD.in').read_text().replace('@VERSION@',info['version']).replace('@REL@',str(info['pkgrel'])).replace('@CHECKSUMS@',sums))
             subprocess.run(['makepkg','--force','--nodeps','--noconfirm'],cwd=recipe,env={**os.environ,'PKGDEST':str(OUT)},check=True)
