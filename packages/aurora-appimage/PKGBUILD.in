@@ -1,0 +1,20 @@
+pkgname=aurora-appimage
+pkgver=@VERSION@
+pkgrel=@REL@
+pkgdesc="Aurora Music Player (upstream AppImage)"
+arch=('x86_64')
+url="https://github.com/nessli420/aurora"
+license=(Apache-2.0)
+depends=('fuse2' 'glibc')
+options=('!strip' '!debug')
+source=('aurora.AppImage' 'aurora.desktop' 'aurora.svg')
+noextract=('aurora.AppImage')
+sha256sums=(@CHECKSUMS@)
+package() {
+    install -Dm755 "$srcdir/aurora.AppImage" "$pkgdir/opt/aurora/aurora.AppImage"
+    install -Dm644 "$srcdir/aurora.desktop" "$pkgdir/usr/share/applications/aurora.desktop"
+    install -Dm644 "$srcdir/aurora.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/aurora.svg"
+    install -d "$pkgdir/usr/bin"
+    printf '%s\n' '#!/bin/sh' 'exec /opt/aurora/aurora.AppImage "$@"' > "$pkgdir/usr/bin/aurora"
+    chmod 755 "$pkgdir/usr/bin/aurora"
+}

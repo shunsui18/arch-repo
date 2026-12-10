@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Aurora
+Comment=Music Player
+Exec=/usr/bin/aurora
+Icon=/usr/share/icons/hicolor/scalable/apps/aurora.svg
+Terminal=false
+Type=Application
+Categories=AudioVideo;Audio;Player;Music;
+Keywords=aurora;music;audio;player;
+StartupNotify=true

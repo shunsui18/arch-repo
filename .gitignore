@@ -1,0 +1,5 @@
+dist/
+previous.json
+__pycache__/
+*.pkg.tar.zst
+*.AppImage

@@ -1,0 +1,20 @@
+pkgname=hayase-appimage
+pkgver=@VERSION@
+pkgrel=@REL@
+pkgdesc="Hayase anime streaming client (upstream AppImage)"
+arch=('x86_64')
+url="https://hayase.watch"
+license=(custom)
+depends=('fuse2' 'glibc')
+options=('!strip' '!debug')
+source=('hayase.AppImage' 'hayase.desktop' 'hayase.png')
+noextract=('hayase.AppImage')
+sha256sums=(@CHECKSUMS@)
+package() {
+    install -Dm755 "$srcdir/hayase.AppImage" "$pkgdir/opt/hayase/hayase.AppImage"
+    install -Dm644 "$srcdir/hayase.desktop" "$pkgdir/usr/share/applications/hayase.desktop"
+    install -Dm644 "$srcdir/hayase.png" "$pkgdir/usr/share/pixmaps/hayase.png"
+    install -d "$pkgdir/usr/bin"
+    printf '%s\n' '#!/bin/sh' 'exec /opt/hayase/hayase.AppImage "$@"' > "$pkgdir/usr/bin/hayase"
+    chmod 755 "$pkgdir/usr/bin/hayase"
+}

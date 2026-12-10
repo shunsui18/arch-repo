@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Hayase
+Comment=Anime and Torrent Streaming Client
+Exec=/usr/bin/hayase %u
+Icon=/usr/share/pixmaps/hayase.png
+Terminal=false
+Type=Application
+Categories=Network;Video;AudioVideo;Player;
+Keywords=anime;stream;torrent;mirru;
+MimeType=x-scheme-handler/hayase;
