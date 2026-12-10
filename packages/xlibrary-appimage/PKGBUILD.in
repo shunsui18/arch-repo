@@ -1,0 +1,20 @@
+pkgname=xlibrary-appimage
+pkgver=@VERSION@
+pkgrel=@REL@
+pkgdesc="XLibrary game library manager (upstream AppImage)"
+arch=('x86_64')
+url="https://xlibrary.app"
+license=(custom)
+depends=('fuse2' 'glibc')
+options=('!strip' '!debug')
+source=('xlibrary.AppImage' 'xlibrary.desktop' 'xlibrary.png')
+noextract=('xlibrary.AppImage')
+sha256sums=(@CHECKSUMS@)
+package() {
+    install -Dm755 "$srcdir/xlibrary.AppImage" "$pkgdir/opt/xlibrary/xlibrary.AppImage"
+    install -Dm644 "$srcdir/xlibrary.desktop" "$pkgdir/usr/share/applications/xlibrary.desktop"
+    install -Dm644 "$srcdir/xlibrary.png" "$pkgdir/usr/share/pixmaps/xlibrary.png"
+    install -d "$pkgdir/usr/bin"
+    printf '%s\n' '#!/bin/sh' 'exec /opt/xlibrary/xlibrary.AppImage "$@"' > "$pkgdir/usr/bin/xlibrary"
+    chmod 755 "$pkgdir/usr/bin/xlibrary"
+}
