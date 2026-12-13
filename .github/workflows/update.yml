@@ -2,7 +2,7 @@ name: Build and publish personal Arch repository
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '8,23,38,53 * * * *'
 permissions:
   contents: write
 concurrency:
